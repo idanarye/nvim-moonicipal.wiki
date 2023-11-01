@@ -61,11 +61,13 @@ This file is similar to the original files, with the following changes:
 1. Instead of `moonicipal.tasks_file()`, we initialize `T` to `moonicipal.tasks_lib()`. This is important because while `moonicipal.tasks_file()` registers its tasks into a global registry, `moonicipal.tasks_lib()` stores all of its tasks inside itself.
 2. We return `T` at the end. This makes the tasks library a Lua module.
 
-Once we have the tasks library, our tasks file can look like this:
+Once we have the tasks library, we need to include it in our tasks file using `moonicipal.include()`:
 
 ```lua
 local moonicipal = require'moonicipal'
-local T = moonicipal.tasks_file(require'c_project')
+local T = moonicipal.tasks_file()
+
+moonicipal.include(require'c_project')
 ```
 
 That's it! Now we can run `:MC build` and `:MC run`, and it'll run the tasks from the tasks library that were loaded into the tasks file.
@@ -112,14 +114,17 @@ end
 
 The function receives a configuration object, and returns a tasks library that can use the data from that configuration object - notice how the second `t:job` now uses `cfg.binary` instead of the literal `./a.out`.
 
-The actual tasks file, of course, will need to call that function, and pass the configuration:
+The actual tasks file, of course, will need to invoke that package as a function, passing the configuration:
 ```lua
 local moonicipal = require'moonicipal'
-local T = moonicipal.tasks_file(require'c_project' {
+local T = moonicipal.tasks_file()
+
+moonicipal.include(require'c_project' {
     binary = './a.out',
 })
+
 ```
 
 If LuaLS is configured correctly, it will warn you when you miss a mandatory configuration field:
 
-![image](https://github.com/idanarye/nvim-moonicipal/assets/1149255/78cc6662-9a71-4953-ae42-8b6274835a35)
+![image](https://github.com/idanarye/nvim-moonicipal/assets/1149255/7e111564-b89f-4ab5-862a-6d4b6c214273)

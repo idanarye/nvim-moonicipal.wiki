@@ -74,7 +74,9 @@ Note that while the tasks file gets reloaded every time, the tasks lib resides i
 
 ## Making the tasks libraries configurable
 
-The tasks library itself does not support configuration, but there is a simple way to make it configurable. Instead of returning the tasks lib itself, we return a function that creates it:
+`a.out` is the default executable created by GCC, but real life projects will want to give their executable binaries a proper name. With regular tasks files we could just change the name of the executable we run in the `run` job's code, but with tasks libraries we need to somehow pass that configuration to the library.
+
+Moonicipal itself does not provide a special configuration mechanism for tasks libraries, but there is a simple Lua way to make it configurable. Instead of returning the tasks lib itself, we return a function that creates it:
 
 ```lua
 local moonicipal = require'moonicipal'

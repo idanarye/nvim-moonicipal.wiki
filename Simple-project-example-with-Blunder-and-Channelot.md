@@ -123,4 +123,10 @@ end
 What's all this new stuff in the `run` task?
 
 * `channelot.terminal()` starts a Channelot terminal in the current buffer (the one we just created with `blunder.create_window_for_terminal()`. It returns a terminal object, that can be used to run jobs in the terminal.
-* `:with()` is a convenient function for Channelot terminals, which handles the cleanup (prompting the user to hit any key to close the terminal).
+* `:with()` is a convenient function for Channelot terminals, which handles the cleanup (prompting the user to hit any key to close the terminal window).
+* `t:job{'make', '--silent'}:using(blunder.for_channelot):check()` - this is our build step:
+  * `t:job()` starts a job on the terminal. Note that this function returns immediately - if you need to wait for the job to finish you need to use `:wait()` or `:check()`.
+  * We are using `make --silent` here because this is a run task, not a build task, and if there is nothing to build we don't want to see `make`'s output at all.
+  * `:using(blunder.for_channelot)` - this part is the integration between Channelot and Blunder. It uses Blunder to parse the output from the Channelot job, so if the build fails we'll get the errors parsed into the quickfix.
+  * `:check()` - this waits for the job to finish, and if it failed - throws an error. `ChannelotTerminal:with()` knows to catch this error and make it look like a regular Neovim terminal job failure. Since it's an error, the next step will not execute if the build fails.
+* `t:job{'./a.out'}:check()` - this runs the executable. This time there are no compilation errors to parse, so there is no `:using(blunder.for_channelot)`.

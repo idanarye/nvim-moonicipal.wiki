@@ -28,6 +28,46 @@ Another problem is that when we have many similar projects, and we want to add a
 
 Some of other task runner plugins don't have this problem because their task configuration is central, and each project only contains a configuration file with some settings that the central configuration knows how to read. This comes at the cost of less flexibility in adding project-specific tasks - something that Moonicipal prioritizes.
 
-Task libraries allow Moonicipal to enjoy both worlds - define the central configuration as a task library, and then load it into each individual tasks file.
+Task libraries allow Moonicipal to enjoy both worlds - define the central configuration as a task library, and then load it into each individual tasks file. The design makes sure that we get good LuaLS support from them (as long as it's properly configured)
 
 ## Creating and using a tasks library
+
+Neovim can `require` Lua files from `lua` directories in its runtime path. So we create our tasks library in `~/.config/nvim/lua/c_project.lua`:
+
+```lua
+local moonicipal = require'moonicipal'
+local T = moonicipal.tasks_lib()
+
+local blunder = require'blunder'
+local channelot = require'channelot'
+
+function T:build()
+    blunder.run{'make'}
+end
+
+function T:run()
+    blunder.create_window_for_terminal()
+    channelot.terminal():with(function(t)
+        t:job{'make', '--silent'}:using(blunder.for_channelot):check()
+        t:job{'./a.out'}:check()
+    end)
+end
+
+return T
+```
+
+This file is similar to the original files, with the following changes:
+
+1. Instead of `moonicipal.tasks_file()`, we initialize `T` to `moonicipal.tasks_lib()`. This is important because while `moonicipal.tasks_file()` registers its tasks into a global registry, `moonicipal.tasks_lib()` stores all of its tasks inside itself.
+2. We return `T` at the end. This makes the tasks library a Lua module.
+
+Once we have the tasks library, our tasks file can look like this:
+
+```lua
+local moonicipal = require'moonicipal'
+local T = moonicipal.tasks_file(require'c_project')
+```
+
+That's it! Now we can run `:MC build` and `:MC run`, and it'll run the tasks from the tasks library that were loaded into the tasks file.
+
+Note that while the tasks file gets reloaded every time, the tasks lib resides in a Lua package which is only gets loaded once. Changing the tasks inside it will not take effect unless the Neovim process is restarted or the package is unloaded via some other means (e.g. running `package.loaded['c_project'] = false`)

@@ -13,9 +13,6 @@ int main(int ARGC, char** ARGV) {
 With this makefile:
 ```Makefile
 $ cat Makefile 
-CC=gcc
-CFLAG=-I
-
 a.out: main.c
 	gcc main.c
 ```
@@ -38,7 +35,7 @@ You'll be in edit mode, inside the `build` task. Write in it:
 ```lua
 function T:build()
     vim.cmd.compiler('gcc')
-    vim.cmd.make()
+    vim.cmd('make!')
 end
 ```
 
@@ -46,6 +43,20 @@ Now save, and run `:MC build`. Moonicipal will run the task, which will:
 
 1. Use Neovim's `:help compiler-select` feature to set `makeprg` and `errorformat` to work with Make and GCC.
 2. Run `:make`.
+
+## A run task
+
+When the tasks file is saved, run `:MCedit run` to generate a skeleton for a `run` task (just like we did with the `edit` task) and fill it:
+
+```run
+function T:run()
+    vim.cmd('!./a.out')
+end
+```
+
+This is the simplest way to run the program - using Neovim's builtin shell.
+
+Note that this will run the last built version of the program, without rebuilding even if the code changed. We'll fix this later.
 
 ## Using Blunder for improved project build UX
 
@@ -68,7 +79,24 @@ Unlike `:make`, `blunder.run` does not use the `makeprg` (the `make` argument th
 
 Blunder also runs the command in the Neovim terminal emulator, so it looks better.
 
-## Using Channelot for running the executable
+## Changing the `run` task to use a terminal emulator
+
+It makes little sense to build in a terminal emulator but run in a non-interactive shell. Let's change the `run` task to this:
+
+```lua
+function T:run()
+    blunder.create_window_for_terminal()
+    vim.fn.termopen{'./a.out'}
+end
+```
+
+`blunder.create_window_for_terminal()` is something that `blunder.run` was doing behind the scenes, but since we don't want to use Blunder when actually running the program (since it does not print parseable errors), we use it manually. It creates a window to run the terminal in, goes into insert mode, and configures an autocmd to return to the window we came from once we close that window (otherwise Neovim will just jump to some arbitrary window)
+
+We could have used `vim.cmd.new()` - but the result would not be as nice.
+
+After creating the window, we simply use Neovim's `termopen` function to start the terminal job in that new window.
+
+## Using Channelot for more advanced terminal workflows
 
 Let's add [Channelot](https://github.com/idanarye/nvim-channelot) - a plugin that streamlines using Neovim's terminal emulator from Lua code, designed to work with Moonicipal's execution model (which runs tasks in Lua coroutines). Change the tasks file to this:
 
@@ -92,6 +120,7 @@ function T:run()
 end
 ```
 
-What does the `run` task do?
+What's all this new stuff in the `run` task?
 
-1. `blunder.create_window_for_terminal()` - this is something that `blunder.run` was doing behind the scenes, but since now Channelot control the terminal we need to do it manually. It creates a window to run the terminal in, goes into insert mode, and configures an autocmd to return to the window we came from once we close that window (otherwise Neovim will just jump to some arbitrary window)
+* `channelot.terminal()` starts a Channelot terminal in the current buffer (the one we just created with `blunder.create_window_for_terminal()`. It returns a terminal object, that can be used to run jobs in the terminal.
+* `:with()` is a convenient function for Channelot terminals, which handles the cleanup (prompting the user to hit any key to close the terminal).

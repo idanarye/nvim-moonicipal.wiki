@@ -28,7 +28,7 @@ Another problem is that when we have many similar projects, and we want to add a
 
 Some of other task runner plugins don't have this problem because their task configuration is central, and each project only contains a configuration file with some settings that the central configuration knows how to read. This comes at the cost of less flexibility in adding project-specific tasks - something that Moonicipal prioritizes.
 
-Task libraries allow Moonicipal to enjoy both worlds - define the central configuration as a task library, and then load it into each individual tasks file. The design makes sure that we get good LuaLS support from them (as long as it's properly configured)
+Task libraries allow Moonicipal to enjoy both worlds - define the central configuration as a tasks library, and then load it into each individual tasks file. The design makes sure that we get good LuaLS support from them (as long as it's properly configured)
 
 ## Creating and using a tasks library
 
@@ -71,3 +71,53 @@ local T = moonicipal.tasks_file(require'c_project')
 That's it! Now we can run `:MC build` and `:MC run`, and it'll run the tasks from the tasks library that were loaded into the tasks file.
 
 Note that while the tasks file gets reloaded every time, the tasks lib resides in a Lua package which is only gets loaded once. Changing the tasks inside it will not take effect unless the Neovim process is restarted or the package is unloaded via some other means (e.g. running `package.loaded['c_project'] = false`)
+
+## Making the tasks libraries configurable
+
+The tasks library itself does not support configuration, but there is a simple way to make it configurable. Instead of returning the tasks lib itself, we return a function that creates it:
+
+```lua
+local moonicipal = require'moonicipal'
+local blunder = require'blunder'
+local channelot = require'channelot'
+
+---@class CProjectConfig
+---@field binary string The path to the executable
+
+---@param cfg CProjectConfig
+return function(cfg)
+    vim.validate {
+        binary = {cfg.binary, 'string'},
+    }
+
+    local T = moonicipal.tasks_lib()
+
+    function T:build()
+        blunder.run{'make'}
+    end
+
+    function T:run()
+        blunder.create_window_for_terminal()
+        channelot.terminal():with(function(t)
+            t:job{'make', '--silent'}:using(blunder.for_channelot):check()
+            t:job{cfg.binary}:check()
+        end)
+    end
+
+    return T
+end
+```
+
+The function receives a configuration object, and returns a tasks library that can use the data from that configuration object - notice how the second `t:job` now uses `cfg.binary` instead of the literal `./a.out`.
+
+The actual tasks file, of course, will need to call that function, and pass the configuration:
+```lua
+local moonicipal = require'moonicipal'
+local T = moonicipal.tasks_file(require'c_project' {
+    binary = './a.out',
+})
+```
+
+If LuaLS is configured correctly, it will warn you when you miss a mandatory configuration field:
+
+![image](https://github.com/idanarye/nvim-moonicipal/assets/1149255/78cc6662-9a71-4953-ae42-8b6274835a35)

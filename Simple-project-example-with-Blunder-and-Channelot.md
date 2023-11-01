@@ -130,3 +130,5 @@ What's all this new stuff in the `run` task?
   * `:using(blunder.for_channelot)` - this part is the integration between Channelot and Blunder. It uses Blunder to parse the output from the Channelot job, so if the build fails we'll get the errors parsed into the quickfix.
   * `:check()` - this waits for the job to finish, and if it failed - throws an error. `ChannelotTerminal:with()` knows to catch this error and make it look like a regular Neovim terminal job failure. Since it's an error, the next step will not execute if the build fails.
 * `t:job{'./a.out'}:check()` - this runs the executable. This time there are no compilation errors to parse, so there is no `:using(blunder.for_channelot)`.
+
+Running `:MC run` now will open a terminal window, build the project if there were changes (this part is completely handled by `make`. Moonicipal does not know and does not care if a build happened or not), parses build errors into the quickfix list, and runs the program in the same terminal if the build succeeded.

@@ -12,8 +12,7 @@ function T:build()
 end
 
 function T:run()
-    blunder.create_window_for_terminal()
-    channelot.terminal():with(function(t)
+    channelot.windowed_terminal():with(function(t)
         t:job{'make', '--silent'}:using(blunder.for_channelot):check()
         t:job{'./a.out'}:check()
     end)
@@ -46,8 +45,7 @@ function T:build()
 end
 
 function T:run()
-    blunder.create_window_for_terminal()
-    channelot.terminal():with(function(t)
+    channelot.windowed_terminal():with(function(t)
         t:job{'make', '--silent'}:using(blunder.for_channelot):check()
         t:job{'./a.out'}:check()
     end)
@@ -101,8 +99,7 @@ return function(cfg)
     end
 
     function T:run()
-        blunder.create_window_for_terminal()
-        channelot.terminal():with(function(t)
+        channelot.windowed_terminal():with(function(t)
             t:job{'make', '--silent'}:using(blunder.for_channelot):check()
             t:job{cfg.binary}:check()
         end)

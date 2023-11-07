@@ -19,3 +19,42 @@ int main(int ARGC, char** ARGV) {
     return 0;
 }
 ```
+
+## Simple debug task
+
+As always, we create a debug task with `:MCedit debug`. Inside the task, we need to call `require'dap'.run`:
+
+```lua
+local moonicipal = require'moonicipal'
+local T = moonicipal.tasks_file()
+
+local dap = require'dap'
+
+function T:debug()
+    dap.run {
+        type = 'codelldb',
+        request = 'launch',
+        program = './a.out',
+    }
+end
+```
+
+That's it. That easy. Many Neovim plugins have elegant Lua configuration, and Moonicipal makes it easy to use these APIs in project-specific ways.
+
+## CLI arguments and environment variables
+
+One big advantage of invoking nvim-dap from Moonicipal is that you can easily pass command line arguments to it and to set its environment variables:
+
+```lua
+function T:debug()
+    dap.run {
+        type = 'codelldb',
+        request = 'launch',
+        program = './a.out',
+        args = {'foo', 'bar'},
+        env = {
+            BAZ = 'qux',
+        },
+    }
+end
+```

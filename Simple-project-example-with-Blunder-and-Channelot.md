@@ -112,8 +112,7 @@ function T:build()
 end
 
 function T:run()
-    blunder.create_window_for_terminal()
-    channelot.terminal():with(function(t)
+    channelot.windowed_terminal():with(function(t)
         t:job{'make', '--silent'}:using(blunder.for_channelot):check()
         t:job{'./a.out'}:check()
     end)
@@ -122,7 +121,8 @@ end
 
 What's all this new stuff in the `run` task?
 
-* `channelot.terminal()` starts a Channelot terminal in the current buffer (the one we just created with `blunder.create_window_for_terminal()`. It returns a terminal object, that can be used to run jobs in the terminal.
+* `channelot.windowed_terminal()` starts a Channelot terminal in a new window. The new window created is similar to `blunder.create_window_for_terminal()` (although it uses a different copy of that function - `channelot.create_window_for_terminal()`). It returns a terminal object, that can be used to run jobs in the terminal.
+  * There are also `channelot.shadow_terminal()` that creates a hidden terminal (that can later be exposed if needed) and `channelot.terminal()` which creates the terminal on the current (or any given) buffer (more powerful, but a bit harder to use).
 * `:with()` is a convenient function for Channelot terminals, which handles the cleanup (prompting the user to hit any key to close the terminal window).
 * `t:job{'make', '--silent'}:using(blunder.for_channelot):check()` - this is our build step:
   * `t:job()` starts a job on the terminal. Note that this function returns immediately - if you need to wait for the job to finish you need to use `:wait()` or `:check()`.

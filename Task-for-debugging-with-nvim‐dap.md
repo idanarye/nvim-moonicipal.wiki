@@ -39,7 +39,7 @@ function T:debug()
 end
 ```
 
-That's it. That easy. Many Neovim plugins have elegant Lua configuration, and Moonicipal makes it easy to use these APIs in project-specific ways.
+That's it. That easy. Many Neovim plugins have an elegant Lua API, and Moonicipal makes it easy to use these APIs in project-specific ways.
 
 ## CLI arguments and environment variables
 

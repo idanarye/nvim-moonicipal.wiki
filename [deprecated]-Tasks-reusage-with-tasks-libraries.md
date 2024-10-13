@@ -1,3 +1,5 @@
+**DEPRECATION NOTICE**: The method described in this Wiki page - `moonicipal.include` - is deprecated in favor of `moonicipal.import`. Please refer to https://github.com/idanarye/nvim-moonicipal/wiki/Tasks-reusage-with-tasks-libraries which explains how to use it.
+
 This builds on the [basic example for a tasks file for a C project](Simple-project-example-with-Blunder-and-Channelot):
 
 ```lua
